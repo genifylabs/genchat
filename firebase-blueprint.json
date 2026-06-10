@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account registration and presence data",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Public screen name of the user"
+        },
+        "email": {
+          "type": "string",
+          "description": "Registered email address"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Firebase Storage photo link"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of profile creation"
+        },
+        "currentlyStatus": {
+          "type": "string",
+          "description": "Max 60 chars status message"
+        },
+        "onlineStatus": {
+          "type": "boolean",
+          "description": "Presence state"
+        },
+        "lastSeen": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when user was last seen"
+        },
+        "settings": {
+          "type": "object",
+          "description": "Customizable user settings"
+        }
+      },
+      "required": ["displayName", "email", "createdAt", "currentlyStatus", "onlineStatus", "lastSeen"]
+    },
+    "Chat": {
+      "title": "Chat Thread",
+      "description": "A private message or group chat metadata document",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["private", "group"],
+          "description": "Type of conversational medium"
+        },
+        "members": {
+          "type": "array",
+          "description": "Uuids of participants in the chat"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "groupName": {
+          "type": "string"
+        },
+        "groupPhoto": {
+          "type": "string"
+        },
+        "lastMessage": {
+          "type": "object"
+        },
+        "unreadCount": {
+          "type": "object"
+        }
+      },
+      "required": ["type", "members", "createdAt", "createdBy"]
+    },
+    "Message": {
+      "title": "ChatMessage",
+      "description": "A message item within a chat thread",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string"
+        },
+        "senderName": {
+          "type": "string"
+        },
+        "senderPhoto": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "voice", "system"]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "readBy": {
+          "type": "array"
+        },
+        "reactions": {
+          "type": "object"
+        },
+        "replyTo": {
+          "type": "object"
+        },
+        "scheduledAt": {
+          "type": "string"
+        },
+        "bookmarked": {
+          "type": "array"
+        },
+        "isRemoved": {
+          "type": "boolean"
+        }
+      },
+      "required": ["senderId", "senderName", "text", "type", "timestamp"]
+    }
+  },
+  "firestore": {
+    "users/{uid}": {
+      "schema": "User",
+      "description": "Individual users profiles"
+    },
+    "chats/{chatId}": {
+      "schema": "Chat",
+      "description": "Individual chat threads"
+    },
+    "chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages cataloged under individual chats"
+    }
+  }
+}

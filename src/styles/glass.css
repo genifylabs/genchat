@@ -1,0 +1,143 @@
+/* Frosted Glass Design System */
+
+:root {
+  --bg-dark: #0a1628;
+  --bg-light: #f0f4ff;
+  --primary-blue: #2563eb;
+  --secondary-group: #7c3aed;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  letter-spacing: 0.025em; /* Wide letter spacing throughout */
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* Prevent horizontal or double vertical scrolls */
+  height: 100dvh;
+}
+
+/* Glass Cards & Elements */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light .glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Sent & Received Bubbles with matching radiuses and glows */
+.sent-bubble {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+  border-radius: 18px 18px 2px 18px;
+}
+
+.light .sent-bubble {
+  background-color: var(--primary-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  border-radius: 18px 18px 2px 18px;
+}
+
+.received-bubble {
+  background: rgba(255, 255, 255, 0.07);
+  color: #f1f5f9;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 18px 18px 18px 2px;
+}
+
+.light .received-bubble {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-radius: 18px 18px 18px 2px;
+}
+
+/* Radial Glow utility overlay */
+.radial-glow {
+  background: radial-gradient(circle at 50% -20%, rgba(37, 99, 235, 0.25) 0%, transparent 70%);
+}
+
+.light .radial-glow {
+  background: radial-gradient(circle at 50% -20%, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+}
+
+/* Status pulses */
+.pulse-dot {
+  width: 10px;
+  height: 10px;
+  background: #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.currently-pulse {
+  width: 6px;
+  height: 6px;
+  background: #7c3aed;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #7c3aed;
+}
+
+/* Unread bubble pill with shadow glow */
+.unread-pill {
+  background: #2563eb;
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.5);
+}
+
+/* Neumorphism Touches */
+.neumorphic-inset {
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.35), inset -1px -1px 3px rgba(255, 255, 255, 0.05);
+}
+
+.light .neumorphic-inset {
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.06), inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+}
+
+.neumorphic-raised {
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2), -2px -2px 8px rgba(255, 255, 255, 0.02);
+}
+
+.light .neumorphic-raised {
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.05), -4px -4px 10px rgba(255, 255, 255, 0.8);
+}
+
+/* Inputs & Forms with enhanced border & backdrop blurs */
+.glass-input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+}
+
+.light .glass-input {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: #000000;
+}
+
+/* Bottom Navigation */
+.frosted-nav {
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  background: rgba(10, 22, 40, 0.8);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light .frosted-nav {
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  background: rgba(240, 244, 255, 0.85);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}

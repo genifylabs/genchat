@@ -1,0 +1,10 @@
+{
+  "name": "GenChat",
+  "description": "A mobile-first PWA chat application called GenChat by Genify using vanilla JavaScript and Firebase.",
+  "requestFramePermissions": [
+    "notifications"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
