@@ -5,8 +5,8 @@ import { signUpWithEmail, signInWithEmail, signInWithGoogle } from '../auth.js';
 export function renderAuth(container) {
   let activeTab = 'signin'; // 'signin' or 'signup'
 
-  // Parent background with radial blue glow
-  container.className = "flex items-center justify-center min-h-[100dvh] bg-[#0a1628] relative px-4 overflow-hidden";
+  // Parent background with premium AMOLED black
+  container.className = "flex items-center justify-center min-h-[100dvh] bg-black relative px-4 overflow-hidden";
   
   // Radial glow overlay
   const glow = document.createElement('div');

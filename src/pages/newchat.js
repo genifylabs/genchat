@@ -12,7 +12,7 @@ export function renderNewChat(container) {
   let selectedGroupMembers = []; // array of user objects
   let usersList = []; // searched users list
 
-  container.className = "flex flex-col h-full bg-[#0a1628] text-white overflow-hidden relative safe-bottom";
+  container.className = "flex flex-col h-full app-container overflow-hidden relative safe-bottom";
 
   // Glow layout
   const glow = document.createElement('div');

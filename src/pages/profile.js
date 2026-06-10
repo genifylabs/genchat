@@ -15,7 +15,7 @@ export function renderProfile(container, params = null) {
   let activeUserProfile = null;
   let bookmarkedMessages = [];
 
-  container.className = "flex flex-col h-full bg-[#0a1628] text-white overflow-hidden relative safe-bottom";
+  container.className = "flex flex-col h-full app-container overflow-hidden relative safe-bottom";
 
   // Glow layer
   const glow = document.createElement('div');

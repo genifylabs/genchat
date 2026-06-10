@@ -132,15 +132,20 @@ service cloud.firestore {
 
   // Initialize secure Auth changed listener
   onAuthChanged((user, profile) => {
+    const prevUser = router.user;
+    router.user = user;
+    router.profile = profile;
+
     if (!isAuthSynced) {
       isAuthSynced = true;
       router.init(user, profile);
     } else {
       // If state changes dynamically (such as logs out or upgrades profile fields live)
-      // sync internal properties, but keep current view intact where available
-      router.user = user;
-      if (profile) {
-        router.profile = profile;
+      // sync internal properties and handle immediate redirections
+      if (!user) {
+        router.navigateTo('auth');
+      } else if (!prevUser && user) {
+        router.navigateTo('chats');
       }
     }
   });

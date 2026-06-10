@@ -11,7 +11,7 @@ export function renderSettings(container) {
   const currentUid = auth.currentUser?.uid;
   if (!currentUid) return;
 
-  container.className = "flex flex-col h-full bg-[#0a1628] text-white overflow-hidden relative safe-bottom";
+  container.className = "flex flex-col h-full app-container overflow-hidden relative safe-bottom";
 
   // Glow layout
   const glow = document.createElement('div');

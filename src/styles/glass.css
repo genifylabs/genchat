@@ -1,10 +1,27 @@
 /* Frosted Glass Design System */
 
 :root {
-  --bg-dark: #0a1628;
-  --bg-light: #f0f4ff;
+  --bg-dark: #000000; /* Rich AMOLED Black */
+  --bg-light: #f4f6f9; /* Pure Modern Slate Light */
+  --bg-app: var(--bg-dark);
+  --text-app: #f1f5f9;
+  --text-muted: #94a3b8;
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --header-bg: rgba(0, 0, 0, 0.6);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --light-text: #f8fafc;
   --primary-blue: #2563eb;
   --secondary-group: #7c3aed;
+}
+
+.light {
+  --bg-app: var(--bg-light);
+  --text-app: #0f172a;
+  --text-muted: #64748b;
+  --panel-border: rgba(0, 0, 0, 0.08);
+  --header-bg: rgba(255, 255, 255, 0.75);
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --light-text: #0f172a;
 }
 
 body {
@@ -14,6 +31,15 @@ body {
   padding: 0;
   overflow: hidden; /* Prevent horizontal or double vertical scrolls */
   height: 100dvh;
+  background-color: var(--bg-app);
+  color: var(--text-app);
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+.app-container {
+  background-color: var(--bg-app);
+  color: var(--text-app);
+  transition: background-color 300ms ease, color 300ms ease;
 }
 
 /* Glass Cards & Elements */
@@ -131,13 +157,50 @@ body {
 .frosted-nav {
   backdrop-filter: blur(32px);
   -webkit-backdrop-filter: blur(32px);
-  background: rgba(10, 22, 40, 0.8);
+  background: rgba(0, 0, 0, 0.65);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .light .frosted-nav {
   backdrop-filter: blur(32px);
   -webkit-backdrop-filter: blur(32px);
-  background: rgba(240, 244, 255, 0.85);
+  background: rgba(244, 246, 249, 0.85);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Chat Page Custom Layout overrides */
+.chat-header {
+  background: rgba(0, 0, 0, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.light .chat-header {
+  background: rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.chat-input-workspace {
+  background: rgba(0, 0, 0, 0.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.light .chat-input-workspace {
+  background: rgba(255, 255, 255, 0.65);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.chat-reply-bar {
+  background: rgba(0, 0, 0, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.light .chat-reply-bar {
+  background: #ffffff;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.action-sheet {
+  background: #000000;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.light .action-sheet {
+  background: #ffffff;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
 }

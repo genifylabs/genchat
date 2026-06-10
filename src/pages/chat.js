@@ -27,8 +27,12 @@ export function renderChat(container, params) {
   let isRecording = false; // simulated voice state
   let selectedMessageForMenu = null; // message object for long-press menu
 
+  // Keep track of group status
+  let chatMembers = [];
+  let chatType = 'private';
+
   // Container styling - full height chat room layout
-  container.className = "flex flex-col h-full bg-[#0a1628] text-white overflow-hidden relative";
+  container.className = "flex flex-col h-full app-container overflow-hidden relative";
 
   // Radial glow overlay
   const glow = document.createElement('div');
@@ -38,20 +42,20 @@ export function renderChat(container, params) {
   // Render Frame Structure
   container.innerHTML = `
     <!-- Chat Header -->
-    <header class="flex items-center justify-between px-4 py-3 bg-slate-900/60 border-b border-white/5 backdrop-blur-md z-20">
+    <header class="flex items-center justify-between px-4 py-3 chat-header backdrop-blur-md z-20">
       <div class="flex items-center gap-3">
         <!-- Back Arrow -->
         <button id="chat-back-btn" class="touch-target text-slate-400 hover:text-white active:scale-95 transition-all">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
         </button>
-
+ 
         <!-- Avatar + status descriptor -->
-        <div class="flex items-center gap-3">
+        <div id="chat-hdr-user-info" class="flex items-center gap-3 cursor-pointer select-none hover:opacity-85 transition-opacity">
           <div class="relative">
             <div class="w-10 h-10 rounded-full overflow-hidden border border-white/5 bg-slate-900 neumorphic-inset">
               <img id="chat-hdr-avatar" src="${params.avatar || 'https://api.dicebear.com/7.x/identicon/svg?seed=' + chatId}" alt="Chat Represent" class="w-full h-full object-cover">
             </div>
-            <div id="chat-hdr-badge" class="absolute bottom-0 right-0 w-3 h-3 bg-gray-500 border-2 border-[#0f1e35] rounded-full hidden"></div>
+            <div id="chat-hdr-badge" class="absolute bottom-0 right-0 w-3 h-3 bg-gray-500 border-2 border-[var(--bg-app)] rounded-full hidden"></div>
           </div>
           <div>
             <h2 id="chat-hdr-title" class="text-xs font-semibold tracking-wide text-white leading-tight max-w-[160px] truncate">${params.title || 'Conversation'}</h2>
@@ -97,7 +101,7 @@ export function renderChat(container, params) {
     </div>
 
     <!-- Reply Preview Area -->
-    <div id="reply-box-bar" class="hidden px-4 py-2.5 bg-slate-900 border-t border-white/5 flex items-center justify-between z-15">
+    <div id="reply-box-bar" class="hidden px-4 py-2.5 chat-reply-bar flex items-center justify-between z-15">
       <div class="flex items-center gap-2.5 text-xs border-l-2 border-blue-500 pl-3">
         <div>
           <p class="font-bold text-blue-400" id="reply-sender-name">Reply To User</p>
@@ -110,7 +114,7 @@ export function renderChat(container, params) {
     </div>
 
     <!-- Chat input workspace -->
-    <div class="px-4 py-3 bg-slate-900/40 border-t border-white/5 backdrop-blur-md z-20 flex items-end gap-2 shrink-0">
+    <div class="px-4 py-3 chat-input-workspace backdrop-blur-md z-20 flex items-end gap-2 shrink-0">
       <!-- Media Actions -->
       <button id="input-poll-btn" class="touch-target text-slate-400 hover:text-white active:scale-95 transition-all flex items-center justify-center rounded-xl" title="Create Poll">
         <svg class="w-5.5 h-5.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -141,7 +145,7 @@ export function renderChat(container, params) {
 
     <!-- Long-Press Bottom Action Sheet Menu modal -->
     <div id="longpress-overlay" class="absolute inset-0 bg-black/60 z-30 hidden transition-opacity duration-300 opacity-0 justify-end flex-col">
-      <div id="longpress-sheet" class="w-full bg-slate-900 border-t border-white/10 rounded-t-3xl p-6 pb-8 transition-transform duration-300 transform translate-y-full safe-bottom flex flex-col gap-4">
+      <div id="longpress-sheet" class="w-full action-sheet rounded-t-3xl p-6 pb-8 transition-transform duration-300 transform translate-y-full safe-bottom flex flex-col gap-4">
         <!-- Quick reactions -->
         <div class="flex items-center justify-between px-2 bg-white/5 py-2.5 rounded-2xl mb-2">
           <span class="reaction-menu-item" data-emoji="👍">👍</span>
@@ -154,22 +158,22 @@ export function renderChat(container, params) {
 
         <button id="menu-action-reply" class="w-full text-left py-3.5 px-4 rounded-xl hover:bg-white/5 active:scale-98 transition-all flex items-center gap-3 border-b border-white/5">
           <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
-          <span class="text-sm font-medium">Reply to message</span>
+          <span class="text-sm font-medium text-inherit">Reply to message</span>
         </button>
 
         <button id="menu-action-bookmark" class="w-full text-left py-3.5 px-4 rounded-xl hover:bg-white/5 active:scale-98 transition-all flex items-center gap-3 border-b border-white/5">
           <svg class="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-          <span class="text-sm font-medium">Bookmark message</span>
+          <span class="text-sm font-medium text-inherit">Bookmark message</span>
         </button>
 
         <button id="menu-action-schedule" class="w-full text-left py-3.5 px-4 rounded-xl hover:bg-white/5 active:scale-98 transition-all flex items-center gap-3 border-b border-white/5">
           <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span class="text-sm font-medium">Schedule message</span>
+          <span class="text-sm font-medium text-inherit">Schedule message</span>
         </button>
 
         <button id="menu-action-remind" class="w-full text-left py-3.5 px-4 rounded-xl hover:bg-white/5 active:scale-98 transition-all flex items-center gap-3 border-b border-white/5">
           <svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-          <span class="text-sm font-medium">Remind me to reply</span>
+          <span class="text-sm font-medium text-inherit">Remind me to reply</span>
         </button>
 
         <button id="menu-action-unsend" class="w-full text-left py-3.5 px-4 rounded-xl hover:bg-red-500/10 active:scale-98 transition-all flex items-center gap-3 hidden text-red-400 font-bold">
@@ -180,11 +184,126 @@ export function renderChat(container, params) {
         <button id="close-menu-btn" class="w-full text-center py-3.5 border border-white/10 rounded-2xl text-slate-400 font-medium hover:text-white">Cancel</button>
       </div>
     </div>
+
+    <!-- Group Members List Modal -->
+    <div id="group-modal-overlay" class="fixed inset-0 bg-black/70 z-[80] hidden transition-opacity duration-300 opacity-0 justify-end flex-col">
+      <div id="group-modal-sheet" class="w-full max-w-md mx-auto bg-slate-950 border-t border-white/10 rounded-t-3xl p-6 pb-8 transition-transform duration-300 transform translate-y-full safe-bottom flex flex-col gap-4 max-h-[85%] overflow-y-auto no-scrollbar">
+        <div class="flex items-center justify-between pb-3 border-b border-white/5">
+          <h3 class="font-bold text-base text-white">Group Members</h3>
+          <button id="close-group-modal-btn" class="touch-target text-slate-400 hover:text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="group-members-list-content" class="flex flex-col gap-3 pt-2 overflow-y-auto max-h-[300px] no-scrollbar">
+          <!-- dynamically populated list -->
+        </div>
+      </div>
+    </div>
   `;
 
   // Bind Back navigation
   container.querySelector('#chat-back-btn').addEventListener('click', () => {
     window.navigateTo('chats');
+  });
+
+  // Group Details Modal State and Controller
+  const groupOverlay = container.querySelector('#group-modal-overlay');
+  const groupSheet = container.querySelector('#group-modal-sheet');
+  const groupListContent = container.querySelector('#group-members-list-content');
+
+  const closeGroupModal = () => {
+    groupOverlay.style.opacity = '0';
+    groupSheet.style.transform = 'translateY(100%)';
+    setTimeout(() => {
+      groupOverlay.classList.remove('flex');
+      groupOverlay.classList.add('hidden');
+    }, 285);
+  };
+
+  container.querySelector('#close-group-modal-btn').addEventListener('click', closeGroupModal);
+  groupOverlay.addEventListener('click', (e) => {
+    if (e.target === groupOverlay) closeGroupModal();
+  });
+
+  const showGroupInfoModal = async (memberUids) => {
+    groupOverlay.classList.remove('hidden');
+    groupOverlay.classList.add('flex');
+    setTimeout(() => {
+      groupOverlay.style.opacity = '1';
+      groupSheet.style.transform = 'translateY(0)';
+    }, 15);
+
+    groupListContent.innerHTML = `
+      <div class="flex justify-center py-6">
+        <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent animate-spin rounded-full"></div>
+      </div>
+    `;
+
+    try {
+      const membersData = [];
+      for (const uid of memberUids) {
+        const uSnap = await getDoc(doc(db, 'users', uid));
+        if (uSnap.exists()) {
+          membersData.push({ uid, ...uSnap.data() });
+        }
+      }
+
+      groupListContent.innerHTML = '';
+      if (membersData.length === 0) {
+        groupListContent.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No active group participants found.</p>`;
+        return;
+      }
+
+      membersData.forEach(member => {
+        const row = document.createElement('div');
+        row.className = "flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/5 cursor-pointer hover:bg-white/10 active:scale-[0.98] transition-all";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full overflow-hidden border border-white/5 bg-slate-900 neumorphic-inset flex-shrink-0">
+              <img src="${member.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${member.uid}`}" alt="Group Member" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-white">${member.displayName || 'Anonymous User'}</p>
+              <p class="text-[9px] text-slate-400 truncate max-w-[170px]">${member.currentlyStatus || member.email || ''}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            ${member.onlineStatus ? `<span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>` : `<span class="w-1.5 h-1.5 bg-gray-500 rounded-full"></span>`}
+            <span class="text-[9px] text-slate-400">${member.onlineStatus ? 'Online' : 'Offline'}</span>
+          </div>
+        `;
+
+        row.addEventListener('click', () => {
+          closeGroupModal();
+          setTimeout(() => {
+            window.navigateTo('profile', { uid: member.uid });
+          }, 300);
+        });
+
+        groupListContent.appendChild(row);
+      });
+    } catch (err) {
+      groupListContent.innerHTML = `<p class="text-xs text-red-400 text-center py-4">Error loading group members: ${err.message}</p>`;
+    }
+  };
+
+  // Header user info click behavior
+  container.querySelector('#chat-hdr-user-info').addEventListener('click', () => {
+    if (chatType === 'group') {
+      showGroupInfoModal(chatMembers);
+    } else {
+      const otherUid = chatMembers.find(uid => uid !== currentUid) || params.otherUid;
+      if (otherUid) {
+        window.navigateTo('profile', { uid: otherUid });
+      }
+    }
+  });
+
+  // Group Details metadata panel button trigger
+  container.querySelector('#group-info-btn').addEventListener('click', () => {
+    if (chatType === 'group') {
+      showGroupInfoModal(chatMembers);
+    }
   });
 
   // Keep Track of Anonymous/Ghost Mode State
@@ -225,6 +344,8 @@ export function renderChat(container, params) {
   const unsubscribeChatDoc = onSnapshot(chatDocRef, (snap) => {
     if (snap.exists()) {
       const data = snap.data();
+      chatMembers = data.members || [];
+      chatType = data.type || 'private';
       // Manage group button show
       if (data.type === 'group') {
         container.querySelector('#group-info-btn').classList.remove('hidden');
@@ -264,10 +385,10 @@ export function renderChat(container, params) {
         
         let sub = 'Offline';
         if (profile.settings?.showOnlineStatus !== false && profile.onlineStatus) {
-          hdrBadge.className = "absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-[#0a1628] rounded-full animate-online-pulse";
+          hdrBadge.className = "absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-[var(--bg-app)] rounded-full animate-online-pulse";
           sub = 'Online';
         } else {
-          hdrBadge.className = "absolute bottom-0 right-0 w-3 h-3 bg-gray-500 border-2 border-[#0a1628] rounded-full";
+          hdrBadge.className = "absolute bottom-0 right-0 w-3 h-3 bg-gray-500 border-2 border-[var(--bg-app)] rounded-full";
         }
 
         if (profile.settings?.showCurrently !== false && profile.currentlyStatus) {
@@ -452,7 +573,7 @@ export function renderChat(container, params) {
         <div class="flex items-end gap-2.5 max-w-[85%] ${isSentByMe ? 'flex-row-reverse' : 'flex-row'}">
           <!-- Profile photo -->
           ${!isSentByMe ? `
-            <div class="w-7.5 h-7.5 rounded-full overflow-hidden flex-shrink-0 neumorphic-inset bg-slate-900 border border-white/5">
+            <div class="w-7.5 h-7.5 rounded-full overflow-hidden flex-shrink-0 neumorphic-inset bg-slate-900 border border-white/5 cursor-pointer message-sender-avatar">
               <img src="${msg.senderPhoto}" alt="Sender Avatar" class="w-full h-full object-cover">
             </div>
           ` : ''}
@@ -460,7 +581,7 @@ export function renderChat(container, params) {
           <!-- Bubble -->
           <div class="flex flex-col ${isSentByMe ? 'items-end' : 'items-start'}">
             <!-- Username descriptor -->
-            ${!isSentByMe ? `<span class="text-[9px] text-slate-400 mb-0.5 ml-1 font-semibold">${msg.senderName}</span>` : ''}
+            ${!isSentByMe ? `<span class="text-[9px] text-slate-400 mb-0.5 ml-1 font-semibold cursor-pointer message-sender-name hover:text-blue-400 transition-colors">${msg.senderName}</span>` : ''}
             
             <div class="${bubbleClass} p-3.5 rounded-2xl relative shadow-md select-none longpress-target animate-bubble-${isSentByMe ? 'send' : 'receive'}">
               ${replyMarkup}
@@ -478,6 +599,16 @@ export function renderChat(container, params) {
           ${isSentByMe ? tickMarkHtml : ''}
         </div>
       `;
+
+      // Setup click on user photo & name to navigate to profile details
+      if (!isSentByMe) {
+        block.querySelectorAll('.message-sender-avatar, .message-sender-name').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.navigateTo('profile', { uid: msg.senderId });
+          });
+        });
+      }
 
       // Set up Poll Voting bindings
       if (msg.poll) {

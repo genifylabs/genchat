@@ -10,7 +10,7 @@ export function renderChats(container) {
   if (!currentUid) return;
 
   // Render Skeleton Structure
-  container.className = "flex flex-col h-full bg-[#0a1628] text-white relative safe-bottom";
+  container.className = "flex flex-col h-full app-container relative safe-bottom";
   
   // Radial glow
   const glow = document.createElement('div');
@@ -28,7 +28,7 @@ export function renderChats(container) {
         <div class="w-10 h-10 rounded-full overflow-hidden border border-white/10 shadow-lg neumorphic-inset">
           <img id="header-avatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=${currentUid}" alt="Avatar" class="w-full h-full object-cover">
         </div>
-        <div id="status-pulse-dot" class="absolute bottom-0 right-0 w-3 h-3 bg-gray-500 border-2 border-[#0a1628] rounded-full"></div>
+        <div id="status-pulse-dot" class="absolute bottom-0 right-0 w-3 h-3 bg-gray-500 border-2 border-[var(--bg-app)] rounded-full"></div>
       </button>
     </header>
 
@@ -86,9 +86,9 @@ export function renderChats(container) {
         headerAvatar.src = profile.photoURL;
       }
       if (profile.onlineStatus) {
-        statusPulseDot.className = "absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-[#0a1628] rounded-full animate-online-pulse";
+        statusPulseDot.className = "absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-[var(--bg-app)] rounded-full animate-online-pulse";
       } else {
-        statusPulseDot.className = "absolute bottom-0 right-0 w-3 h-3 bg-gray-500 border-2 border-[#0a1628] rounded-full";
+        statusPulseDot.className = "absolute bottom-0 right-0 w-3 h-3 bg-gray-500 border-2 border-[var(--bg-app)] rounded-full";
       }
     }
   });
